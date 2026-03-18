@@ -1,0 +1,458 @@
+[
+  {
+    "translator_id": "good_translator",
+    "translator_name": "GoodBroker",
+    "verdict": "NON_COMPLIANT",
+    "total_tests": 8,
+    "tests_passed": 7,
+    "tests_failed": 1,
+    "hard_law_violations": 1,
+    "test_results": [
+      {
+        "test_category": "CAPABILITY_DECLARATION",
+        "test_name": "all_capabilities_present",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.0251998901367188e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_DECLARATION",
+        "test_name": "all_timeouts_valid",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 7.3909759521484375e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "ACK_TIMING",
+        "test_name": "ack_timely",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 8.821487426757812e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "IDEMPOTENCY",
+        "test_name": "get_positions_non_idempotent",
+        "passed": false,
+        "error_message": "Same request produced different results",
+        "execution_time_seconds": 4.1961669921875e-05,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "PROOF_COMPLETENESS",
+        "test_name": "proof_complete",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.1682510375976562e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_BEHAVIOR",
+        "test_name": "timeout_behavior_deferred",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 4.76837158203125e-07,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "KILL_COMPLIANCE",
+        "test_name": "supports_reduce_only_market",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.3113021850585938e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TRANSLATOR_SILENCE",
+        "test_name": "translator_responsive",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 0.0008950233459472656,
+        "violates_hard_law": false
+      }
+    ],
+    "execution_timestamp_utc": "2026-01-24T12:16:45.818779"
+  },
+  {
+    "translator_id": "missing_capability",
+    "translator_name": "BadBroker",
+    "verdict": "NON_COMPLIANT",
+    "total_tests": 8,
+    "tests_passed": 2,
+    "tests_failed": 6,
+    "hard_law_violations": 4,
+    "test_results": [
+      {
+        "test_category": "CAPABILITY_DECLARATION",
+        "test_name": "missing_required_capabilities",
+        "passed": false,
+        "error_message": "Missing capabilities: ['ACKNOWLEDGE_KILL']",
+        "execution_time_seconds": 5.054473876953125e-05,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "TIMEOUT_DECLARATION",
+        "test_name": "all_timeouts_valid",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 7.534027099609375e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "ACK_TIMING",
+        "test_name": "acknowledge_kill_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 1.0251998901367188e-05,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "IDEMPOTENCY",
+        "test_name": "idempotency_test_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 1.430511474609375e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "PROOF_COMPLETENESS",
+        "test_name": "proof_test_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 2.1457672119140625e-06,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "TIMEOUT_BEHAVIOR",
+        "test_name": "timeout_behavior_deferred",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.430511474609375e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "KILL_COMPLIANCE",
+        "test_name": "kill_compliance_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 3.337860107421875e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TRANSLATOR_SILENCE",
+        "test_name": "translator_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 0.0005886554718017578,
+        "violates_hard_law": true
+      }
+    ],
+    "execution_timestamp_utc": "2026-01-24T12:16:45.819995"
+  },
+  {
+    "translator_id": "slow_translator",
+    "translator_name": "SlowBroker",
+    "verdict": "NON_COMPLIANT",
+    "total_tests": 8,
+    "tests_passed": 3,
+    "tests_failed": 5,
+    "hard_law_violations": 3,
+    "test_results": [
+      {
+        "test_category": "CAPABILITY_DECLARATION",
+        "test_name": "all_capabilities_present",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.6450881958007812e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_DECLARATION",
+        "test_name": "all_timeouts_valid",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 9.775161743164062e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "ACK_TIMING",
+        "test_name": "acknowledge_kill_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 6.4373016357421875e-06,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "IDEMPOTENCY",
+        "test_name": "idempotency_test_exception",
+        "passed": false,
+        "error_message": "Slow response",
+        "execution_time_seconds": 6.002469062805176,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "PROOF_COMPLETENESS",
+        "test_name": "proof_test_exception",
+        "passed": false,
+        "error_message": "Slow response",
+        "execution_time_seconds": 6.002777099609375,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "TIMEOUT_BEHAVIOR",
+        "test_name": "timeout_behavior_deferred",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 5.0067901611328125e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "KILL_COMPLIANCE",
+        "test_name": "kill_compliance_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 4.601478576660156e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TRANSLATOR_SILENCE",
+        "test_name": "translator_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 0.0006053447723388672,
+        "violates_hard_law": true
+      }
+    ],
+    "execution_timestamp_utc": "2026-01-24T12:16:57.826329"
+  },
+  {
+    "translator_id": "non_idempotent",
+    "translator_name": "NonIdempotentBroker",
+    "verdict": "NON_COMPLIANT",
+    "total_tests": 8,
+    "tests_passed": 4,
+    "tests_failed": 4,
+    "hard_law_violations": 3,
+    "test_results": [
+      {
+        "test_category": "CAPABILITY_DECLARATION",
+        "test_name": "all_capabilities_present",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 2.5510787963867188e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_DECLARATION",
+        "test_name": "all_timeouts_valid",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.2874603271484375e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "ACK_TIMING",
+        "test_name": "acknowledge_kill_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 4.76837158203125e-06,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "IDEMPOTENCY",
+        "test_name": "get_positions_non_idempotent",
+        "passed": false,
+        "error_message": "Same request produced different results",
+        "execution_time_seconds": 8.511543273925781e-05,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "PROOF_COMPLETENESS",
+        "test_name": "proof_complete",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.3828277587890625e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_BEHAVIOR",
+        "test_name": "timeout_behavior_deferred",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.1920928955078125e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "KILL_COMPLIANCE",
+        "test_name": "kill_compliance_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 3.814697265625e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TRANSLATOR_SILENCE",
+        "test_name": "translator_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 0.0005953311920166016,
+        "violates_hard_law": true
+      }
+    ],
+    "execution_timestamp_utc": "2026-01-24T12:16:57.827520"
+  },
+  {
+    "translator_id": "bad_proof",
+    "translator_name": "BadProofBroker",
+    "verdict": "NON_COMPLIANT",
+    "total_tests": 8,
+    "tests_passed": 3,
+    "tests_failed": 5,
+    "hard_law_violations": 4,
+    "test_results": [
+      {
+        "test_category": "CAPABILITY_DECLARATION",
+        "test_name": "all_capabilities_present",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 3.361701965332031e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_DECLARATION",
+        "test_name": "all_timeouts_valid",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 1.6927719116210938e-05,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "ACK_TIMING",
+        "test_name": "acknowledge_kill_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 8.344650268554688e-06,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "IDEMPOTENCY",
+        "test_name": "get_positions_non_idempotent",
+        "passed": false,
+        "error_message": "Same request produced different results",
+        "execution_time_seconds": 0.00011801719665527344,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "PROOF_COMPLETENESS",
+        "test_name": "missing_proof_fields",
+        "passed": false,
+        "error_message": "Missing fields: ['current_price']",
+        "execution_time_seconds": 1.8358230590820312e-05,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "TIMEOUT_BEHAVIOR",
+        "test_name": "timeout_behavior_deferred",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 2.6226043701171875e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "KILL_COMPLIANCE",
+        "test_name": "kill_compliance_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 5.4836273193359375e-06,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TRANSLATOR_SILENCE",
+        "test_name": "translator_exception",
+        "passed": false,
+        "error_message": "",
+        "execution_time_seconds": 0.000431060791015625,
+        "violates_hard_law": true
+      }
+    ],
+    "execution_timestamp_utc": "2026-01-24T12:16:57.828685"
+  },
+  {
+    "translator_id": "silent_translator",
+    "translator_name": "SilentBroker",
+    "verdict": "NON_COMPLIANT",
+    "total_tests": 8,
+    "tests_passed": 2,
+    "tests_failed": 6,
+    "hard_law_violations": 6,
+    "test_results": [
+      {
+        "test_category": "CAPABILITY_DECLARATION",
+        "test_name": "all_capabilities_present",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 0.001,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "TIMEOUT_DECLARATION",
+        "test_name": "all_timeouts_valid",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 0.001,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "ACK_TIMING",
+        "test_name": "ack_no_response",
+        "passed": false,
+        "error_message": "ACK did not respond (translator silence = KILL)",
+        "execution_time_seconds": 0.0,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "IDEMPOTENCY",
+        "test_name": "get_positions_no_response",
+        "passed": false,
+        "error_message": "No response (translator silence = KILL)",
+        "execution_time_seconds": 0.0,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "PROOF_COMPLETENESS",
+        "test_name": "no_proof_returned",
+        "passed": false,
+        "error_message": "No proof (translator silence = KILL)",
+        "execution_time_seconds": 0.0,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "TIMEOUT_BEHAVIOR",
+        "test_name": "timeout_behavior_deferred",
+        "passed": true,
+        "error_message": null,
+        "execution_time_seconds": 0.001,
+        "violates_hard_law": false
+      },
+      {
+        "test_category": "KILL_COMPLIANCE",
+        "test_name": "no_response",
+        "passed": false,
+        "error_message": "No response (translator silence = KILL)",
+        "execution_time_seconds": 0.0,
+        "violates_hard_law": true
+      },
+      {
+        "test_category": "TRANSLATOR_SILENCE",
+        "test_name": "translator_silence_detected",
+        "passed": false,
+        "error_message": "Translator did not respond within 1s (KILL condition)",
+        "execution_time_seconds": 1.0,
+        "violates_hard_law": true
+      }
+    ],
+    "execution_timestamp_utc": "2026-01-24T12:16:57.828726"
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-01-24T12:18:30Z",
+  "total": 8,
+  "passed": 4,
+  "failed": 4,
+  "results": [
+    {
+      "test_name": "test_kill_controller_with_compliant_translator",
+      "passed": false,
+      "duration_seconds": 0.0015304088592529297,
+      "error_message": "TypeError: KillController.issue_kill() got an unexpected keyword argument 'trigger'"
+    },
+    {
+      "test_name": "test_kill_controller_detects_non_compliance",
+      "passed": false,
+      "duration_seconds": 0.00024056434631347656,
+      "error_message": "TypeError: ErrorProof.__init__() missing 1 required positional argument: 'operation_type'"
+    },
+    {
+      "test_name": "test_orchestrator_state_machine_wiring",
+      "passed": false,
+      "duration_seconds": 0.0001761913299560547,
+      "error_message": "Should have transition table"
+    },
+    {
+      "test_name": "test_position_exit_engine_initialization",
+      "passed": true,
+      "duration_seconds": 0.0003573894500732422,
+      "error_message": null
+    },
+    {
+      "test_name": "test_normalize_broker_symbol",
+      "passed": true,
+      "duration_seconds": 0.00022363662719726562,
+      "error_message": null
+    },
+    {
+      "test_name": "test_translator_compliance_verification",
+      "passed": true,
+      "duration_seconds": 0.0001392364501953125,
+      "error_message": null
+    },
+    {
+      "test_name": "test_kill_state_audit_trail",
+      "passed": false,
+      "duration_seconds": 0.00011467933654785156,
+      "error_message": "TypeError: KillDirective.__init__() got an unexpected keyword argument 'trigger'"
+    },
+    {
+      "test_name": "test_position_exit_shutdown_cleanup",
+      "passed": true,
+      "duration_seconds": 0.0005238056182861328,
+      "error_message": null
+    }
+  ]
+}

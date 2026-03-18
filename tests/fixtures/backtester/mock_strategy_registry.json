@@ -1,0 +1,31 @@
+{
+  "strategies": [
+    {
+      "strategy_id": "TickVWAPReclaim",
+      "class_name": "TickVWAPReclaimStrategy",
+      "module_path": "strategies/tick_vwap_reclaim_es_89t.py",
+      "status": "active",
+      "trade_domain": "futures",
+      "category": "mean_reversion",
+      "description": "VWAP reclaim strategy for MES on 89-tick bars"
+    },
+    {
+      "strategy_id": "TickMomentumProof",
+      "class_name": "TickMomentumProofStrategy",
+      "module_path": "strategies/tick_momentum_proof_es_89t.py",
+      "status": "active",
+      "trade_domain": "futures",
+      "category": "momentum",
+      "description": "Momentum proof strategy for MES on 89-tick bars"
+    },
+    {
+      "strategy_id": "TickRangeHighFade",
+      "class_name": "TickRangeHighFadeStrategy",
+      "module_path": "strategies/tick_range_high_fade_es_89t.py",
+      "status": "active",
+      "trade_domain": "futures",
+      "category": "fade",
+      "description": "Range high fade strategy for MES on 89-tick bars"
+    }
+  ]
+}

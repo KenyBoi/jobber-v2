@@ -1,0 +1,496 @@
+{
+  "version": "1.0.0",
+  "description": "RAGAS evaluation dataset for AlgoTrendy v6 RAG retrieval quality",
+  "created_at": "2026-02-09",
+  "categories": ["broker_integration", "gate_architecture", "position_management", "risk_management", "data_access"],
+  "queries": [
+    {
+      "id": "broker_001",
+      "question": "How does execute_intent_to_broker work?",
+      "ground_truth_answer": "execute_intent_to_broker submits trade intents directly to the TradeStation paper trading API. It uses the v3 orders endpoint (POST /v3/orderexecution/orders), builds an order payload with camelCase field names, handles OAuth token refresh via the centralized auth manager, and implements a 3-layer exception handling model: Layer 1 for transient errors (retry with backoff), Layer 2 for data/format errors (fail fast), and Layer 3 for infrastructure errors (critical exit).",
+      "relevant_contexts": [
+        "run_futures_strategies.py:execute_intent_to_broker function",
+        "run_futures_strategies.py:_http_session usage",
+        "tradestation_auth.py:TradeStationAuthManager"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_002",
+      "question": "How are OCO bracket orders placed after entry?",
+      "ground_truth_answer": "The place_oco_bracket_after_entry function creates server-side protective orders immediately after entry execution. It calculates stop and target prices based on tick values, builds a bracket order payload with orderType='Bracket', and submits to TradeStation. The OCO ensures if either stop or target fills, the other is cancelled automatically, protecting against process crashes.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:place_oco_bracket_after_entry function",
+        "run_futures_strategies.py:_order_adapter usage"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_003",
+      "question": "How does the exit retry logic work?",
+      "ground_truth_answer": "The submit_exit_with_retries function implements 4 retry attempts with exponential backoff (1s, 2s, 4s, 8s delays). After all retries are exhausted, it escalates to trigger_force_flatten which creates an immediate opposite-side market order to flatten the position. This ensures positions can always be closed even during broker connectivity issues.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:submit_exit_with_retries function",
+        "run_futures_strategies.py:trigger_force_flatten function"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_004",
+      "question": "How are symbols converted to TradeStation format?",
+      "ground_truth_answer": "The convert_to_tradestation_symbol function converts generic symbols (ES, NQ, MES) to TradeStation futures format with quarterly month codes. It determines the nearest quarterly expiration (H=Mar, M=Jun, U=Sep, Z=Dec) based on current date and appends a 2-digit year. For example, MES in January becomes MESH26.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:convert_to_tradestation_symbol function"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_005",
+      "question": "How does the TradeStation auth manager handle token refresh?",
+      "ground_truth_answer": "The TradeStationAuthManager uses centralized OAuth token management with persistent token storage. It handles token refresh when tokens are near expiration, provides thread-safe access, and stores tokens in /opt/algotrendy/tradestation_token_store.json. The auth manager is accessed via create_auth_manager_from_env() which reads credentials from environment variables.",
+      "relevant_contexts": [
+        "tradestation_auth.py:TradeStationAuthManager class",
+        "tradestation_auth.py:create_auth_manager_from_env function",
+        "run_futures_strategies.py:_get_auth_manager function"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_006",
+      "question": "What happens when a broker order is rejected?",
+      "ground_truth_answer": "When a broker order is rejected, the code checks both the HTTP status code AND the JSON response body's status field. TradeStation can return HTTP 200 with status='REJECTED' in the body for margin violations. The code also scans for rejection keywords ('Failed', 'Error', 'Insufficient', 'Rejected', 'Invalid') in the message. Rejected orders return False and are logged with full context.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:execute_intent_to_broker function - rejection handling",
+        "run_futures_strategies.py:place_oco_bracket_after_entry function - rejection handling"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_007",
+      "question": "How does HTTP connection pooling work for broker requests?",
+      "ground_truth_answer": "A shared requests.Session (_http_session) is used at module level for all broker API calls. This reduces connection overhead by approximately 50-100ms per request through connection reuse. The session has default headers for Accept and Content-Type set to application/json.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:_http_session module variable"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_008",
+      "question": "How is the TradeStation order adapter initialized?",
+      "ground_truth_answer": "The TradeStationOrderAdapter is initialized in FuturesStrategyRunner with demo_mode=True for paper trading. If initialization fails, it's set to None and protection orders will return FAILED (fail-closed behavior). The adapter is used for submitting protective exit orders after entry fills.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:FuturesStrategyRunner.__init__ - _order_adapter initialization",
+        "tradestation_order_adapter.py:TradeStationOrderAdapter class"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_009",
+      "question": "What is the endpoint URL for TradeStation paper trading orders?",
+      "ground_truth_answer": "The endpoint for TradeStation paper/sim trading orders is https://sim-api.tradestation.com/v3/orderexecution/orders. This is used for both regular orders and OCO bracket orders. The sim-api subdomain indicates simulation/paper trading mode.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:execute_intent_to_broker - endpoint variable",
+        "run_futures_strategies.py:place_oco_bracket_after_entry - endpoint variable"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "broker_010",
+      "question": "How are order quantities formatted for TradeStation?",
+      "ground_truth_answer": "Order quantities for TradeStation MUST be strings, not integers. The order payload uses str(int(intent.contracts)) to ensure the quantity is a string representation of an integer. This is a TradeStation API requirement that differs from other broker APIs.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:execute_intent_to_broker - order_payload construction"
+      ],
+      "category": "broker_integration"
+    },
+    {
+      "id": "gate_001",
+      "question": "What gates are in the final gate stack?",
+      "ground_truth_answer": "The FinalGateStack contains 11 gates in strict phase order: MARKET phase (PositionLimitGate, ExitEngineGuardGate, ProtectionPolicyGate, SessionTimeGate, RthForceFlat), RISK phase (PortfolioCapitalGate, SessionLossCapGate, FuturesRiskGate), STRATEGY phase (PromotionGuardGate, MemStructureGate), and AI phase (SentimentGate). Gates execute in order and short-circuit on first denial.",
+      "relevant_contexts": [
+        "final_gate_stack.py:GATE_ORDER constant",
+        "final_gate_stack.py:FinalGateStack class",
+        "final_gate_stack.py:GatePhase enum"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_002",
+      "question": "What is the gate phase ordering and why does it matter?",
+      "ground_truth_answer": "Gates execute in strict phase order: MARKET (1) -> RISK (2) -> STRATEGY (3) -> AI (4). This ordering is a correctness invariant, not just an optimization. MARKET gates are cheap facts that eliminate most intents before expensive work. RISK gates enforce safety before strategy behavior. AI gates are last because they're expensive and can only DENY, never ALLOW. Violating this order would create safety bypass or AI trust escalation vulnerabilities.",
+      "relevant_contexts": [
+        "final_gate_stack.py:GatePhase enum",
+        "final_gate_stack.py:GATE_PHASE_MAP",
+        "final_gate_stack.py:_validate_phase_ordering method"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_003",
+      "question": "How does the SentimentGate work?",
+      "ground_truth_answer": "SentimentGate is an AI-phase veto-only gate that analyzes market sentiment from headlines. It can only DENY trades, never ALLOW them. Per ISS-009 decision, it executes BEFORE MemStructureGate to fail-safe (suppress due to sentiment first, then validate structure). If SentimentGate returns ALLOW, it's treated as a contract violation and ignored. Returns metadata including regime, confidence, and sentiment score.",
+      "relevant_contexts": [
+        "final_gate_stack.py:SentimentGate handling in _call_gate",
+        "final_gate_stack.py:AI gate veto-only semantics in evaluate_admission"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_004",
+      "question": "What are the deny codes used by gates?",
+      "ground_truth_answer": "Each gate has specific deny codes defined in deny_codes.py. Examples include: POSITION_LIMIT_EXCEEDED for PositionLimitGate, EXIT_ENGINE_DISABLED for ExitEngineGuardGate, PROTECTION_POLICY_DENIED for ProtectionPolicyGate, DENIED_BY_TIME for SessionTimeGate, SESSION_LOSS_CAP_EXCEEDED for SessionLossCapGate, SENTIMENT_RISK_OFF for SentimentGate, and DUPLICATE_SIGNAL_SAME_MEM for MemStructureGate.",
+      "relevant_contexts": [
+        "final_gate_stack.py:_call_gate method - denial_code assignments",
+        "deny_codes.py:DenyCode enum"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_005",
+      "question": "How does the PositionLimitGate enforce per-strategy limits?",
+      "ground_truth_answer": "PositionLimitGate evaluates whether a strategy has reached its maximum allowed contracts. It takes strategy_name, position_ledger, and max_contracts_per_strategy as inputs. It queries the ledger for active positions with that strategy name and compares against the limit. If exceeded, it returns denial code POSITION_LIMIT_EXCEEDED.",
+      "relevant_contexts": [
+        "final_gate_stack.py:PositionLimitGate handling in _call_gate",
+        "runner_gates.py:PositionLimitGate class"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_006",
+      "question": "What is the GateEvaluationResult dataclass?",
+      "ground_truth_answer": "GateEvaluationResult is an immutable frozen dataclass containing: gate_name (str), decision (GateDecision.ALLOW or DENY), reason (str), optional denial_code (str), and optional metadata (dict). It represents the result from a single gate evaluation and is used to build the list of gates_evaluated in FinalGateStackDecision.",
+      "relevant_contexts": [
+        "final_gate_stack.py:GateEvaluationResult dataclass"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_007",
+      "question": "How does the FinalGateStackDecision capture admission decisions?",
+      "ground_truth_answer": "FinalGateStackDecision is an immutable frozen dataclass with: status (GateDecision.ALLOW or DENY), timestamp_utc (str), gates_evaluated (List[GateEvaluationResult]), blocking_gate (Optional[str] - first gate that denied), blocking_reason (Optional[str]), and blocking_code (Optional[str] - DenyCode). It provides complete audit trail of the admission decision.",
+      "relevant_contexts": [
+        "final_gate_stack.py:FinalGateStackDecision dataclass"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_008",
+      "question": "How is the gate stack configured at runtime?",
+      "ground_truth_answer": "FinalGateStack accepts individual gate instances via constructor parameters (session_time_gate, portfolio_capital_gate, etc.) and an optional gate_config dict. gate_config allows disabling specific gates via {gate_name: {'enabled': false}}. Gates that are None or disabled in config are skipped. The stack validates phase ordering at init time.",
+      "relevant_contexts": [
+        "final_gate_stack.py:FinalGateStack.__init__",
+        "final_gate_stack.py:_is_gate_enabled method"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_009",
+      "question": "What happens when a gate raises an exception?",
+      "ground_truth_answer": "When a gate raises an exception during evaluation, the FinalGateStack catches it, logs the error, and creates a GateEvaluationResult with decision=DENY, reason containing the exception message, and denial_code=GATE_EVALUATION_ERROR. This ensures gates fail-closed rather than allowing trades on error.",
+      "relevant_contexts": [
+        "final_gate_stack.py:evaluate_admission method - exception handling"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "gate_010",
+      "question": "How does the explain_decision method work?",
+      "ground_truth_answer": "The explain_decision method generates a human-readable multi-line string explanation of a FinalGateStackDecision. It shows the overall status, timestamp, lists each gate evaluation in order with ALLOW/DENY status, and highlights the blocking gate with reason and code if denied. Used for debugging and audit purposes.",
+      "relevant_contexts": [
+        "final_gate_stack.py:explain_decision method"
+      ],
+      "category": "gate_architecture"
+    },
+    {
+      "id": "pos_001",
+      "question": "What are the position states in the position ledger?",
+      "ground_truth_answer": "The FuturesPositionLedger uses 4 states: FLAT (no position), OPEN (entry filled, awaiting exit evaluation), EXIT_PENDING (exit condition met, exit intent emitted), and CLOSED (exit filled, position complete). State transitions are ONE-WAY ONLY with no loops or cascades. OPEN -> EXIT_PENDING -> CLOSED is the normal progression.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:Position class docstring",
+        "futures_position_ledger.py:Position state methods (is_open, is_pending_exit, is_closed)"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_002",
+      "question": "How does the Position dataclass work?",
+      "ground_truth_answer": "Position is an immutable frozen dataclass with fields: position_id, symbol, side, contracts, entry_price, entry_timestamp_utc, state, session_type, exit_reason, exit_price, exit_timestamp_utc, max_price_seen, current_price, strategy_name, pnl, stop_order_id, target_order_id, protection_status, protection_placed_utc, exit_retry_count, exit_last_retry_utc, exit_group_id, exit_group_type. Updates create new records, maintaining immutability.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:Position dataclass"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_003",
+      "question": "How does the position ledger persist state?",
+      "ground_truth_answer": "FuturesPositionLedger uses an append-only JSONL file at /opt/algotrendy/ledgers/futures_positions.jsonl. Each state transition appends a new record with the updated position. The ledger loads by reading all records and keeping only the latest state per position_id. This design is deterministic and replayable.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:_append_record method",
+        "futures_position_ledger.py:_load_positions method"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_004",
+      "question": "How does incremental sync work for the position ledger?",
+      "ground_truth_answer": "The reload_positions method implements incremental sync (ISS-009 performance fix). It tracks the last read file position and inode. On reload, it detects file rotation/truncation (inode change or size decrease) and does full reload if needed. Otherwise, it only reads new lines since last position, reducing hot-path overhead from ~50-200ms to ~1-5ms.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:reload_positions method",
+        "futures_position_ledger.py:_last_read_position and _last_read_inode fields"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_005",
+      "question": "How is PnL calculated for positions?",
+      "ground_truth_answer": "The Position.calculate_pnl method calculates unrealized PnL using: (current_price - entry_price) * contracts * point_value. For SELL positions, the price difference is negated. POINT_VALUES dict maps symbols to their multipliers (ES=50, MES=5, NQ=20, MNQ=2, etc). Realized PnL is stored in the pnl field when position closes.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:Position.calculate_pnl method",
+        "futures_position_ledger.py:FuturesPositionLedger.POINT_VALUES"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_006",
+      "question": "How does session_type get tagged on positions?",
+      "ground_truth_answer": "Session_type (RTH or GLOBEX) is tagged ONCE at entry time and never mutated. In open_position, the entry_timestamp_utc is converted to datetime, then get_session_type from market_hours.py determines the session. This ensures positions maintain their original session classification throughout their lifecycle.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:open_position method - session_type tagging",
+        "market_hours.py:get_session_type function"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_007",
+      "question": "How does the ledger heartbeat mechanism work?",
+      "ground_truth_answer": "The write_heartbeat method writes a HEARTBEAT record every 60 seconds with: record_type, timestamp_utc, positions_open count, positions_pending count, session_type, and heartbeat_type (NORMAL or SESSION for rollovers). Strategy runner checks heartbeat freshness (<120s) before executing trades to ensure ledger liveness.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:write_heartbeat method",
+        "run_futures_strategies.py:_check_ledger_heartbeat_freshness method"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_008",
+      "question": "How are active positions queried for position limits?",
+      "ground_truth_answer": "The get_active_positions method returns all positions in OPEN or EXIT_PENDING state, optionally filtered by symbol and/or strategy_name. is_active() returns True for both states since pending exits still count toward position limits until actually closed.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:get_active_positions method",
+        "futures_position_ledger.py:Position.is_active method"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_009",
+      "question": "How does schedule_exit transition position state?",
+      "ground_truth_answer": "The schedule_exit method transitions a position from OPEN to EXIT_PENDING. It validates the position exists and is in OPEN state (rejecting if not), creates a new Position with state='EXIT_PENDING' and the exit_reason, updates in-memory state, appends to ledger, and returns the updated position. This guarantees exactly one exit per position.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:schedule_exit method"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "pos_010",
+      "question": "How does close_position finalize a trade?",
+      "ground_truth_answer": "The close_position method transitions from EXIT_PENDING to CLOSED. It validates the position is in EXIT_PENDING state, calculates final PnL using point_value, creates a CLOSED position with exit_price, exit_timestamp_utc, and pnl filled in, updates in-memory state, and appends to ledger. Returns the closed position or None if validation fails.",
+      "relevant_contexts": [
+        "futures_position_ledger.py:close_position method"
+      ],
+      "category": "position_management"
+    },
+    {
+      "id": "risk_001",
+      "question": "How does the FuturesRiskGate evaluate trade intents?",
+      "ground_truth_answer": "FuturesRiskGate.evaluate_intent is the main entry point that evaluates trade intents against risk limits. It first validates admission (pre-flight), then checks contract limits, portfolio constraints, margin requirements, and correlation caps. Returns RiskDecision with ALLOW, BLOCK, or WARN. Exit orders (is_exit=True) bypass some caps. Returns immediately on first violation.",
+      "relevant_contexts": [
+        "futures_risk_gate.py:FuturesRiskGate.evaluate_intent method",
+        "futures_risk_gate.py:FuturesRiskGate class docstring"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_002",
+      "question": "What are the risk limits enforced by FuturesRiskLimits?",
+      "ground_truth_answer": "FuturesRiskLimits defines per-contract and portfolio-level constraints including: max contracts per symbol, max total portfolio notional, max correlation exposure per asset class, margin requirements, and session-specific limits. Limits are loaded from configuration and applied deterministically in the risk gate.",
+      "relevant_contexts": [
+        "futures_risk_limits.py:FuturesRiskLimits class",
+        "futures_risk_gate.py:self.limits usage"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_003",
+      "question": "How does the session loss cap gate work?",
+      "ground_truth_answer": "SessionLossCapGate enforces maximum loss per trading session. It takes a session_loss_tracker, evaluates cumulative session losses, and returns DENY if the cap is exceeded with denial_code SESSION_LOSS_CAP_EXCEEDED. This prevents catastrophic losses within a single session.",
+      "relevant_contexts": [
+        "final_gate_stack.py:SessionLossCapGate handling in _call_gate"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_004",
+      "question": "How does PortfolioCapitalGate enforce capital limits?",
+      "ground_truth_answer": "PortfolioCapitalGate evaluates whether a trade would exceed portfolio-level capital limits. It takes portfolio_id, symbol, position_notional_usd, and current_portfolio_notional_usd. Returns DENY with INSUFFICIENT_PORTFOLIO_CAPITAL if adding the position would exceed the portfolio's allocated capital.",
+      "relevant_contexts": [
+        "final_gate_stack.py:PortfolioCapitalGate handling in _call_gate"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_005",
+      "question": "How does the CapitalReservationEngine work?",
+      "ground_truth_answer": "CapitalReservationEngine provides per-strategy capital isolation. When passed to FuturesRiskGate, it enforces strategy bucket limits during admission. Each strategy gets an allocated capital bucket, and trades are only allowed if the bucket has sufficient capital. This prevents one strategy from consuming all portfolio capital.",
+      "relevant_contexts": [
+        "futures_risk_gate.py:FuturesRiskGate.__init__ - capital_engine parameter",
+        "capital_reservation_engine.py:CapitalReservationEngine class"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_006",
+      "question": "What is the RiskDecision dataclass structure?",
+      "ground_truth_answer": "RiskDecision contains: decision_type (RiskDecisionType enum: ALLOW, BLOCK, WARN), reason (str explanation), violating_rule (str identifying which rule was violated), and optional metadata. It's returned by FuturesRiskGate.evaluate_intent and provides auditable risk decisions.",
+      "relevant_contexts": [
+        "futures_risk_models.py:RiskDecision dataclass",
+        "futures_risk_models.py:RiskDecisionType enum"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_007",
+      "question": "How does the exit engine evaluate exit conditions?",
+      "ground_truth_answer": "PositionExitEngine evaluates OPEN positions for exit conditions including take profit (TP), stop loss (SL), and timeout. It's initialized with tp_ticks, sl_ticks, max_hold_seconds, and enabled flag. The evaluate_exits method takes a price_snapshot and returns list of (position_id, exit_reason) tuples for positions meeting exit criteria.",
+      "relevant_contexts": [
+        "position_exit_engine_v2.py:PositionExitEngine class",
+        "run_futures_strategies.py:exit_engine initialization"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_008",
+      "question": "What is the ExitEngineGuardGate?",
+      "ground_truth_answer": "ExitEngineGuardGate is a MARKET phase gate that blocks all entries if the exit engine is disabled. It evaluates the enable_exit_engine boolean flag. When disabled, returns DENY with EXIT_ENGINE_DISABLED code. This enforces that no position can open without an exit path, implementing fail-closed behavior.",
+      "relevant_contexts": [
+        "final_gate_stack.py:ExitEngineGuardGate handling in _call_gate",
+        "runner_gates.py:ExitEngineGuardGate class"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_009",
+      "question": "How does the protection policy gate work?",
+      "ground_truth_answer": "ProtectionPolicyGate checks whether broker protection (OCO brackets) can be placed. It loads configuration from futures_globex_config.json via BrokerCapabilities. If protection is required but the broker doesn't support it, entries are blocked with PROTECTION_POLICY_DENIED. This ensures positions always have protective stops.",
+      "relevant_contexts": [
+        "final_gate_stack.py:ProtectionPolicyGate handling in _call_gate",
+        "runner_gates.py:ProtectionPolicyGate class"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "risk_010",
+      "question": "How does RthForceFlat work for session boundaries?",
+      "ground_truth_answer": "RthForceFlat is a MARKET phase gate that forces flattening of Globex positions at RTH (Regular Trading Hours) open. It evaluates timestamp_utc, symbol, and portfolio_id. When triggered, returns DENY with RTH_FORCE_FLAT_TRIGGERED to block new entries while positions are being closed at session boundary.",
+      "relevant_contexts": [
+        "final_gate_stack.py:RthForceFlat handling in _call_gate"
+      ],
+      "category": "risk_management"
+    },
+    {
+      "id": "data_001",
+      "question": "How does the tick ingestor subscribe to TradeStation streaming?",
+      "ground_truth_answer": "The TickIngestor uses websockets to subscribe to TradeStation's streaming tick feed. It normalizes incoming ticks into TickRecord dataclass with fields: symbol, price, size, ts_exchange, ts_local, source, bid/ask prices and sizes, spread, and depth_levels. Ticks are persisted to append-only parquet files per symbol/day with deterministic ordering.",
+      "relevant_contexts": [
+        "tick_ingestor.py:TickRecord dataclass",
+        "tick_ingestor.py module docstring"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_002",
+      "question": "How does TradeStationDataAccess provide market data?",
+      "ground_truth_answer": "TradeStationDataAccess wraps the TradeStation API for fetching OHLCV data and ticker information. It's initialized with api_key, api_secret, refresh_token, and demo_mode flag. Methods include get_ohlcv(symbol, timeframe, limit) and get_ticker(symbol). Used by SimpleStrategyContext to provide strategies with real market data.",
+      "relevant_contexts": [
+        "emini_data_access.py:TradeStationDataAccess class",
+        "run_futures_strategies.py:_initialize_tradestation_data_access method"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_003",
+      "question": "What is the TickAggregatedDataAccess?",
+      "ground_truth_answer": "TickAggregatedDataAccess is used for tick-based strategies (Phase 4/5). It wraps a fallback_access (typically TradeStationDataAccess) and provides aggregated tick bar data. When tick strategies are enabled, this becomes the primary data source with data_source set to 'TICK_AGGREGATED'.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:FuturesStrategyRunner.__init__ - tick data access initialization",
+        "tick_aggregated_data_access.py:TickAggregatedDataAccess class"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_004",
+      "question": "How does SimpleStrategyContext provide data to strategies?",
+      "ground_truth_answer": "SimpleStrategyContext is a simplified context wrapper that provides strategies with market data. It holds symbols list, data_access instance, and strategy_id. Methods get_ohlcv and get_ticker delegate directly to the underlying data_access. CRITICAL: data_access must be real, never synthetic - constructor exits if None.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:SimpleStrategyContext class"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_005",
+      "question": "How are tick records stored and retrieved?",
+      "ground_truth_answer": "Tick records are stored in append-only parquet files organized by symbol and date. The TickRecord.to_row() method converts the dataclass to a dictionary for DataFrame conversion. Compression uses ZSTD if available, otherwise GZIP. The _date_from_ts_exchange_iso function extracts the date from exchange timestamp for file organization.",
+      "relevant_contexts": [
+        "tick_ingestor.py:TickRecord.to_row method",
+        "tick_ingestor.py:_compression function",
+        "tick_ingestor.py:_date_from_ts_exchange_iso function"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_006",
+      "question": "What is the data source tracking mechanism?",
+      "ground_truth_answer": "FuturesStrategyRunner tracks data_source as either 'TRADESTATION', 'TICK_AGGREGATED', or 'UNKNOWN'. This is set during initialization and logged at startup for forensics. The _write_runner_status method includes data_source in the status file, and it's logged as MARKET_DATA_BOUND with provider, mode, and symbols.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:self.data_source field",
+        "run_futures_strategies.py:_write_runner_status method"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_007",
+      "question": "How does the price snapshot work for exit evaluation?",
+      "ground_truth_answer": "In _evaluate_and_execute_exits, a price_snapshot dict is built by calling get_ohlcv for each symbol and extracting the close price (index [4]). A symbol_mapping translates strategy symbols (ES, NQ) to trading symbols (MES, MNQ). The snapshot is passed to exit_engine.evaluate_exits for position exit condition checking.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:_evaluate_and_execute_exits method - price_snapshot construction"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_008",
+      "question": "What is the exit engine loop architecture?",
+      "ground_truth_answer": "The decoupled exit engine uses a 4-thread architecture started via start_exit_engine_loop. Parameters include: cadence_ms (200ms evaluation), price_refresh_interval (2s), and reconciliation_interval (30s). Threads handle price refresh, exit evaluation, order submission, and reconciliation independently from the main strategy loop.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:start_exit_engine_loop call",
+        "exit_engine_loop.py:start_exit_engine_loop function"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_009",
+      "question": "How does the strategy registry determine bar type?",
+      "ground_truth_answer": "The _is_tick_strategy method reads strategy_registry.json to check if a strategy has bar_type containing 'tick'. Tick strategies use TickAggregatedDataAccess and have tick_strategies_active=True. The registry entry class_name is matched against the strategy name to find the bar_type configuration.",
+      "relevant_contexts": [
+        "run_futures_strategies.py:_is_tick_strategy method"
+      ],
+      "category": "data_access"
+    },
+    {
+      "id": "data_010",
+      "question": "What prohibitions does the tick ingestor enforce?",
+      "ground_truth_answer": "The tick ingestor has strict prohibitions documented at module level: No strategy imports, No order submission calls, No historical backfill. Its scope is limited to: subscribing to TradeStation streaming, normalizing ticks, and persisting to append-only parquet. This separation ensures the ingestor cannot accidentally trigger trades.",
+      "relevant_contexts": [
+        "tick_ingestor.py:module docstring - Prohibitions section"
+      ],
+      "category": "data_access"
+    }
+  ]
+}

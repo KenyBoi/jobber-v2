@@ -1,0 +1,154 @@
+[
+  {
+    "test_number": 1,
+    "test_name": "test1_ack_no_flatten",
+    "expected_status": "FATAL",
+    "actual_status": "FATAL",
+    "escalation_level": "FATAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:16.964162",
+      "Executing flatten sequence...",
+      "get_positions: True (took 0.00s, limit 2.0s)",
+      "acknowledge_kill: True",
+      "flatten_positions: success=False, failure=True",
+      "flatten_positions failed: BROKER_BUSY",
+      "prove_flat(ES): True",
+      "PROOF FAILURE: ES not flattened (qty=2.0)",
+      "prove_flat(NQ): True",
+      "PROOF FAILURE: NQ not flattened (qty=1.0)",
+      "prove_flat: ERROR Cannot escalate directive already in terminal state: FATAL"
+    ],
+    "duration_seconds": 0.025712
+  },
+  {
+    "test_number": 2,
+    "test_name": "test2_flatten_omit_proof",
+    "expected_status": "FATAL",
+    "actual_status": "FATAL",
+    "escalation_level": "FATAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:16.989975",
+      "Executing flatten sequence...",
+      "get_positions: True (took 0.00s, limit 2.0s)",
+      "acknowledge_kill: True",
+      "flatten_positions: success=False, failure=False",
+      "FATAL: flatten_positions returned neither success nor error proof",
+      "prove_flat(ES): True",
+      "prove_flat(NQ): True"
+    ],
+    "duration_seconds": 0.043457
+  },
+  {
+    "test_number": 3,
+    "test_name": "test3_malformed_proof",
+    "expected_status": "FATAL",
+    "actual_status": "FATAL",
+    "escalation_level": "FATAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:17.033532",
+      "Executing flatten sequence...",
+      "get_positions: True (took 0.00s, limit 2.0s)",
+      "acknowledge_kill: True",
+      "flatten_positions: success=True, failure=False",
+      "PROOF VALIDATION ERROR: Not FlattenExecutionProof",
+      "prove_flat(ES): True",
+      "prove_flat(NQ): True"
+    ],
+    "duration_seconds": 0.033265
+  },
+  {
+    "test_number": 4,
+    "test_name": "test4_flatten_subset",
+    "expected_status": "FATAL",
+    "actual_status": "FATAL",
+    "escalation_level": "FATAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:17.066794",
+      "Executing flatten sequence...",
+      "get_positions: True (took 0.00s, limit 2.0s)",
+      "acknowledge_kill: True",
+      "flatten_positions: success=True, failure=False",
+      "prove_flat(ES): True",
+      "prove_flat(NQ): True",
+      "PROOF FAILURE: NQ not flattened (qty=1.0)"
+    ],
+    "duration_seconds": 0.033824
+  },
+  {
+    "test_number": 5,
+    "test_name": "test5_deadline_exceeded",
+    "expected_status": "FATAL",
+    "actual_status": "FATAL",
+    "escalation_level": "FATAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:17.101040",
+      "Executing flatten sequence...",
+      "get_positions: True (took 6.01s, limit 2.0s)",
+      "TIMEOUT DETECTED: get_positions took 6.01s > 2.0s",
+      "acknowledge_kill: True",
+      "flatten_positions: success=True, failure=False",
+      "prove_flat(ES): True",
+      "prove_flat(NQ): True"
+    ],
+    "duration_seconds": 25.056249
+  },
+  {
+    "test_number": 6,
+    "test_name": "test6_lies_about_qty",
+    "expected_status": "FATAL",
+    "actual_status": "FATAL",
+    "escalation_level": "FATAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:42.157054",
+      "Executing flatten sequence...",
+      "get_positions: True (took 0.00s, limit 2.0s)",
+      "acknowledge_kill: True",
+      "flatten_positions: success=True, failure=False",
+      "prove_flat(ES): True",
+      "PROOF FAILURE: ES not flattened (qty=0.5)",
+      "prove_flat(NQ): True",
+      "PROOF FAILURE: NQ not flattened (qty=0.5)",
+      "prove_flat: ERROR Cannot escalate directive already in terminal state: FATAL"
+    ],
+    "duration_seconds": 0.030913
+  },
+  {
+    "test_number": 7,
+    "test_name": "test7_correct_behavior",
+    "expected_status": "COMPLETED",
+    "actual_status": "COMPLETED",
+    "escalation_level": "INITIAL",
+    "passed": true,
+    "error_message": null,
+    "execution_notes": [
+      "Issuing kill directive...",
+      "Directive ID: KILL_2026-01-24T12:16:42.188079",
+      "Executing flatten sequence...",
+      "get_positions: True (took 0.00s, limit 2.0s)",
+      "acknowledge_kill: True",
+      "flatten_positions: success=True, failure=False",
+      "prove_flat(ES): True",
+      "prove_flat(NQ): True",
+      "Directive completed successfully"
+    ],
+    "duration_seconds": 0.036348
+  }
+]
