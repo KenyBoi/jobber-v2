@@ -22,7 +22,6 @@ import asyncio
 import json
 import logging
 import os
-import shutil
 import sys
 import subprocess
 import tempfile
@@ -33,6 +32,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 from enum import Enum
 import signal
+
+from workflows.agent_cli_resolution import resolve_agent_cli
 
 
 # =============================================================================
@@ -71,6 +72,12 @@ def _detect_agent_cli() -> str:
     if claude_path:
         return claude_path
     return "codex"  # default, will fail with clear error at invocation
+
+
+def _detect_agent_cli() -> str:
+    """Resolve the agent CLI with Windows-safe overrides and npm shim fallback."""
+    resolved = resolve_agent_cli(("codex", "claude"), "codex")
+    return resolved
 
 
 AGENT_CLI = _detect_agent_cli()

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import logging
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Dict, List
 from urllib.parse import urlparse
@@ -17,6 +19,8 @@ HATCHET_REPO_REMOTE_URL = os.getenv("HATCHET_REPO_REMOTE_URL", "").strip()
 DEFAULT_REMOTE_REPO_URL = os.getenv("REPO_URL", "https://github.com/KenyBoi/AlgoTrendy-v6.git")
 DEFAULT_WORKSPACE_ROOT = Path(tempfile.gettempdir()) / "hatchet-workspaces"
 DEFAULT_PROTECTED_DEPLOY_ROOTS = () if os.name == "nt" else (Path("/opt/algotrendy"),)
+DEFAULT_GIT_PUSH_RETRY_ATTEMPTS = 2
+LOGGER = logging.getLogger(__name__)
 
 
 def _run_command(
@@ -120,6 +124,51 @@ def _normalize_origin_remote(repo_dir: Path, remote_url: str | None) -> None:
         return
 
     _run_command(["git", "remote", "set-url", "origin", remote_url], cwd=repo_dir)
+
+
+def _normalize_origin_push_compatibility(repo_dir: Path) -> None:
+    for key in ("remote.origin.mirror", "remote.origin.push", "push.default", "remote.origin.pushurl"):
+        _run_command(
+            ["git", "config", "--unset-all", key],
+            cwd=repo_dir,
+            check=False,
+        )
+
+
+def _is_mirror_refspec_conflict_error(message: str) -> bool:
+    return "--mirror can't be combined with refspecs" in message
+
+
+def _is_non_fast_forward_push_error(message: str) -> bool:
+    lowered = message.lower()
+    return "non-fast-forward" in lowered or "failed to push some refs" in lowered
+
+
+def _make_retry_branch_name(branch: str) -> str:
+    return f"{branch}-r{time.time_ns() % 10_000_000_000}"
+
+
+def _push_branch_for_task(repo_dir: Path, branch: str, *, timeout: int, max_attempts: int) -> str:
+    current_branch = branch
+    for attempt in range(max_attempts):
+        try:
+            _run_command(["git", "push", "-u", "origin", current_branch], cwd=repo_dir, timeout=timeout)
+            return current_branch
+        except RuntimeError as exc:
+            message = str(exc).lower()
+            if _is_mirror_refspec_conflict_error(message):
+                if attempt >= max_attempts - 1:
+                    raise
+                _normalize_origin_push_compatibility(repo_dir)
+                continue
+            if _is_non_fast_forward_push_error(message):
+                if attempt >= max_attempts - 1:
+                    raise
+                current_branch = _make_retry_branch_name(branch)
+                _run_command(["git", "checkout", "-B", current_branch], cwd=repo_dir, timeout=timeout)
+                continue
+            raise
+    raise RuntimeError(f"Failed to push branch {branch}")
 
 
 def _path_is_relative_to(path: Path, root: Path) -> bool:
@@ -303,11 +352,17 @@ def finalize_task_workspace(
         raise RuntimeError("agent run did not produce a committed diff")
 
     _normalize_origin_remote(repo_dir, push_remote)
-    _run_command(["git", "push", "-u", "origin", branch], cwd=repo_dir, timeout=180)
+    branch = _push_branch_for_task(
+        repo_dir,
+        branch,
+        timeout=180,
+        max_attempts=DEFAULT_GIT_PUSH_RETRY_ATTEMPTS,
+    )
 
     pr_url = None
+    pr_error = None
     repo_slug = _extract_github_repo(push_remote or _read_origin_url(repo_dir))
-    if create_pr:
+    if create_pr and repo_slug:
         if repo_slug:
             _run_command(["gh", "repo", "set-default", repo_slug], cwd=repo_dir, check=False)
         body_lines = [
@@ -341,24 +396,28 @@ def finalize_task_workspace(
 
         try:
             pr_title = f"feat(hatchet): {task_id} {task_title[:72]}".strip()
-            pr_result = _run_command(
-                [
-                    "gh",
-                    "pr",
-                    "create",
-                    "--title",
-                    pr_title,
-                    "--body-file",
-                    str(body_file),
-                    "--base",
-                    base_branch,
-                    "--head",
-                    branch,
-                ],
-                cwd=repo_dir,
-                timeout=60,
-            )
-            pr_url = pr_result.stdout.strip() or None
+            try:
+                pr_result = _run_command(
+                    [
+                        "gh",
+                        "pr",
+                        "create",
+                        "--title",
+                        pr_title,
+                        "--body-file",
+                        str(body_file),
+                        "--base",
+                        base_branch,
+                        "--head",
+                        branch,
+                    ],
+                    cwd=repo_dir,
+                    timeout=60,
+                )
+                pr_url = pr_result.stdout.strip() or None
+            except RuntimeError as exc:
+                pr_error = str(exc)
+                LOGGER.warning("PR creation failed after successful push for %s: %s", branch, pr_error)
         finally:
             body_file.unlink(missing_ok=True)
 
@@ -372,6 +431,7 @@ def finalize_task_workspace(
         "pr_head_ref": branch,
         "pr_base_ref": base_branch,
         "repo_slug": repo_slug,
+        "pr_error": pr_error,
     }
 
 

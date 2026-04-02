@@ -108,12 +108,65 @@ if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="[%(asctime)s] %(name)s - %(levelname)s - %(message)s",
-    handlers=[logging.StreamHandler(sys.stdout)],
-)
-logger = logging.getLogger("hatchet.worker")
+
+class _SafeLogStream:
+    """Best-effort Unicode-safe stream wrapper for Windows logging."""
+
+    def __init__(self, stream: Any) -> None:
+        self._stream = stream
+
+    @property
+    def encoding(self) -> str:
+        return getattr(self._stream, "encoding", "utf-8") or "utf-8"
+
+    def write(self, data: str) -> int:
+        try:
+            return self._stream.write(data)
+        except UnicodeEncodeError:
+            fallback = data.encode(self.encoding, errors="replace").decode(
+                self.encoding, errors="replace"
+            )
+            return self._stream.write(fallback)
+
+    def flush(self) -> None:
+        self._stream.flush()
+
+    def isatty(self) -> bool:
+        return bool(getattr(self._stream, "isatty", lambda: False)())
+
+    def fileno(self) -> int:
+        return self._stream.fileno()
+
+
+def _build_log_handler() -> logging.Handler:
+    handler = logging.StreamHandler(_SafeLogStream(sys.stdout))
+    handler.setFormatter(
+        logging.Formatter("[%(asctime)s] %(name)s - %(levelname)s - %(message)s")
+    )
+    return handler
+
+
+def _configure_logging() -> logging.Logger:
+    root_logger = logging.getLogger()
+    root_logger.handlers.clear()
+    root_logger.setLevel(logging.INFO)
+    root_logger.addHandler(_build_log_handler())
+
+    hatchet_logger = logging.getLogger("hatchet")
+    hatchet_logger.handlers.clear()
+    hatchet_logger.setLevel(logging.INFO)
+    hatchet_logger.addHandler(_build_log_handler())
+    hatchet_logger.propagate = False
+
+    worker_logger = logging.getLogger("hatchet.worker")
+    worker_logger.handlers.clear()
+    worker_logger.setLevel(logging.INFO)
+    worker_logger.addHandler(_build_log_handler())
+    worker_logger.propagate = False
+    return worker_logger
+
+
+logger = _configure_logging()
 
 
 def _hydrate_claude_credentials_from_file() -> None:
@@ -1148,6 +1201,7 @@ def execute_pool_task(input, ctx: Context) -> dict:
             "commitSha": pr_metadata["commit_sha"] if pr_metadata else None,
             "changedFiles": pr_metadata["changed_files"] if pr_metadata else [],
             "prUrl": pr_metadata["pr_url"] if pr_metadata else None,
+            "prOpenError": pr_metadata["pr_error"] if pr_metadata else None,
         }
         if _supabase_client and task_source == "supabase":
             update_coordination_job(task_id, {
@@ -1165,6 +1219,7 @@ def execute_pool_task(input, ctx: Context) -> dict:
             "commitSha": pr_metadata["commit_sha"] if pr_metadata else None,
             "changedFiles": pr_metadata["changed_files"] if pr_metadata else [],
             "prUrl": pr_metadata["pr_url"] if pr_metadata else None,
+            "prOpenError": pr_metadata["pr_error"] if pr_metadata else None,
         })
         
         logger.info(f"[execute_pool_task] Completed: {task_id} (source={task_source})")
@@ -1180,6 +1235,7 @@ def execute_pool_task(input, ctx: Context) -> dict:
             "commit_sha": pr_metadata["commit_sha"] if pr_metadata else None,
             "changed_files": pr_metadata["changed_files"] if pr_metadata else [],
             "pr_url": pr_metadata["pr_url"] if pr_metadata else None,
+            "pr_error": pr_metadata["pr_error"] if pr_metadata else None,
         }
     else:
         failure_metadata = {

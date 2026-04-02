@@ -29,13 +29,14 @@ import json
 import logging
 import os
 import platform
-import shutil
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from temporalio import activity
+
+from workflows.agent_cli_resolution import resolve_agent_cli
 
 from .shared_agents import (
     AgentExecutionConfig,
@@ -152,6 +153,24 @@ def _build_cli_command(cli: str, prompt: str, prompt_file: str) -> List[str]:
         return prefix + ["exec", "--yolo", "-"]
     else:  # claude
         return prefix + ["--print", "-p", f"@{prompt_file}"]
+
+
+def _detect_agent_cli() -> str:
+    """Resolve the agent CLI with Windows-safe overrides and npm shim fallback."""
+    resolved = resolve_agent_cli(("codex", "claude"), "codex")
+
+    explicit_path = os.environ.get("AGENT_CLI_PATH", "").strip()
+    env_override = os.environ.get("AGENT_CLI", "").strip().lower()
+    if explicit_path:
+        logger.info(f"Agent CLI override via AGENT_CLI_PATH: {resolved}")
+    elif env_override in ("codex", "claude"):
+        logger.info(f"Agent CLI override via AGENT_CLI env var: {resolved}")
+    elif resolved != "codex":
+        logger.info(f"Auto-detected agent CLI: {resolved}")
+    else:
+        logger.warning("Neither 'codex' nor 'claude' resolved cleanly - defaulting to 'codex'")
+
+    return resolved
 
 
 # Detect CLI once at module load (cached for process lifetime)
